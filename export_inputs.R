@@ -1,10 +1,4 @@
-# export_inputs.R
-# Run ONCE in your analysis project, right after 07 and 08 (needs `keep` and
-# `conf_map` in memory, and coefficients.csv on disk). Writes the three static
-# files the daily build needs. Rerun it whenever you change the conference
-# overrides or refit the coefficients, then commit the new files.
-
-OUT <- "wcbb-dashboard/dashboard/inputs"   # adjust if you put the repo elsewhere
+OUT <- "wcbb-dashboard/dashboard/inputs"   
 
 stopifnot(exists("keep"), exists("conf_map"), file.exists("coefficients.csv"))
 dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
