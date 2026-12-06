@@ -24,6 +24,25 @@ download.file(URL, tmp, mode = "wb", quiet = TRUE)
 pb <- read_parquet(tmp)
 stopifnot(nrow(pb) > 0, mean(is.na(pb$pts)) < 0.05)
 
+id_lookup <- pb |>
+  filter(!is.na(player_id)) |>
+  group_by(player, team) |>
+  summarise(fill_id   = as.character(first(player_id)),
+            fill_name = first(na.omit(clean_name)),
+            n_ids     = n_distinct(player_id), .groups = "drop") |>
+  filter(n_ids == 1) |>
+  select(-n_ids)
+
+pb <- pb |>
+  left_join(id_lookup, by = c("player", "team")) |>
+  mutate(
+    player_id  = coalesce(as.character(player_id), fill_id,
+                          paste(player, team, sep = "|")),
+    clean_name = coalesce(clean_name, fill_name,
+                          tools::toTitleCase(tolower(gsub(".", " ", player, fixed = TRUE))))
+  ) |>
+  select(-fill_id, -fill_name)
+
 score_with <- function(df, col) {
   b <- setNames(ctab[[col]], ctab$feature)
   as.numeric(b[["(Intercept)"]] + as.matrix(df[, FEATURES]) %*% b[FEATURES])
