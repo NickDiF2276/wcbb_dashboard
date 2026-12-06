@@ -14,7 +14,7 @@ execute:
 library(dplyr)
 library(reactable)
 
-r       <- read.csv("data/rankings.csv", stringsAsFactors = FALSE)
+r <- read.csv("data/rankings.csv", stringsAsFactors = FALSE)
 latest  <- readLines("data/latest_game.txt")[1]
 updated <- readLines("data/updated.txt")[1]
 
@@ -25,19 +25,19 @@ shade <- function(value) {
 }
 
 cols <- list(
-  rank         = colDef(name = "#", width = 55),
-  conf_rank    = colDef(name = "Conf #", width = 70),
-  name         = colDef(name = "Player", minWidth = 160),
-  team         = colDef(name = "Team", minWidth = 130),
-  conf         = colDef(name = "Conf", minWidth = 100),
-  games        = colDef(name = "G", width = 50),
-  poss_pg      = colDef(name = "Poss/G", format = colFormat(digits = 1), width = 75),
-  ts_pct       = colDef(name = "TS%", format = colFormat(percent = TRUE, digits = 1), width = 75),
-  obpm         = colDef(name = "OBPM", format = colFormat(digits = 2), width = 70),
-  dbpm         = colDef(name = "DBPM", format = colFormat(digits = 2), width = 70),
-  bpm          = colDef(name = "BPM", format = colFormat(digits = 2), width = 70),
+  rank = colDef(name = "#", width = 55),
+  conf_rank = colDef(name = "Conf #", width = 70),
+  name = colDef(name = "Player", minWidth = 160),
+  team = colDef(name = "Team", minWidth = 130),
+  conf = colDef(name = "Conf", minWidth = 100),
+  games = colDef(name = "G", width = 50),
+  poss_pg = colDef(name = "Poss/G", format = colFormat(digits = 1), width = 75),
+  ts_pct = colDef(name = "TS%", format = colFormat(percent = TRUE, digits = 1), width = 75),
+  obpm = colDef(name = "OBPM", format = colFormat(digits = 2), width = 70),
+  dbpm = colDef(name = "DBPM", format = colFormat(digits = 2), width = 70),
+  bpm = colDef(name = "BPM", format = colFormat(digits = 2), width = 70),
   opp_strength = colDef(name = "SOS", format = colFormat(digits = 2), width = 70),
-  bpm_adj      = colDef(name = "Adj BPM", format = colFormat(digits = 2),
+  bpm_adj = colDef(name = "Adj BPM", format = colFormat(digits = 2),
                         width = 85, style = shade)
 )
 ```
