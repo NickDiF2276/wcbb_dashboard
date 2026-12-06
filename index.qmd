@@ -1,0 +1,132 @@
+---
+title: "Women's College Basketball Player Rankings, 2026-27"
+format:
+  dashboard:
+    orientation: rows
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+---
+
+```{r}
+#| include: false
+library(dplyr)
+library(reactable)
+
+r       <- read.csv("data/rankings.csv", stringsAsFactors = FALSE)
+latest  <- readLines("data/latest_game.txt")[1]
+updated <- readLines("data/updated.txt")[1]
+
+lo <- min(r$bpm_adj); hi <- max(r$bpm_adj)
+shade <- function(value) {
+  a <- 0.10 + 0.65 * (value - lo) / (hi - lo)
+  list(background = sprintf("rgba(37, 99, 235, %.2f)", a), fontWeight = 600)
+}
+
+cols <- list(
+  rank         = colDef(name = "#", width = 55),
+  conf_rank    = colDef(name = "Conf #", width = 70),
+  name         = colDef(name = "Player", minWidth = 160),
+  team         = colDef(name = "Team", minWidth = 130),
+  conf         = colDef(name = "Conf", minWidth = 100),
+  games        = colDef(name = "G", width = 50),
+  poss_pg      = colDef(name = "Poss/G", format = colFormat(digits = 1), width = 75),
+  ts_pct       = colDef(name = "TS%", format = colFormat(percent = TRUE, digits = 1), width = 75),
+  obpm         = colDef(name = "OBPM", format = colFormat(digits = 2), width = 70),
+  dbpm         = colDef(name = "DBPM", format = colFormat(digits = 2), width = 70),
+  bpm          = colDef(name = "BPM", format = colFormat(digits = 2), width = 70),
+  opp_strength = colDef(name = "SOS", format = colFormat(digits = 2), width = 70),
+  bpm_adj      = colDef(name = "Adj BPM", format = colFormat(digits = 2),
+                        width = 85, style = shade)
+)
+```
+
+# Top players
+
+## Row {height=18%}
+
+```{r}
+#| content: valuebox
+#| title: "Games through"
+list(icon = "calendar-check", color = "primary", value = latest)
+```
+
+```{r}
+#| content: valuebox
+#| title: "Players ranked"
+list(icon = "people", color = "secondary", value = nrow(r))
+```
+
+```{r}
+#| content: valuebox
+#| title: "No. 1"
+list(icon = "trophy", color = "info", value = paste0(r$name[1], ", ", r$team[1]))
+```
+
+## Row
+
+```{r}
+#| title: "Top 100 (search or filter any column)"
+reactable(
+  head(r, 100) |> select(-conf_rank),
+  columns = cols[setdiff(names(cols), "conf_rank")],
+  searchable = TRUE, filterable = TRUE, striped = TRUE, compact = TRUE,
+  defaultPageSize = 25, highlight = TRUE
+)
+```
+
+# By conference
+
+## Row
+
+```{r}
+#| title: "Top 5 in every conference (strongest conferences first; click to expand)"
+conf_order <- r |>
+  group_by(conf) |>
+  summarise(top = max(bpm_adj), .groups = "drop") |>
+  arrange(desc(top)) |>
+  pull(conf)
+
+r |>
+  filter(conf_rank <= 5) |>
+  mutate(conf = factor(conf, levels = conf_order)) |>
+  arrange(conf, conf_rank) |>
+  mutate(conf = as.character(conf)) |>
+  select(conf, conf_rank, name, team, games, poss_pg, ts_pct, obpm, dbpm, bpm, opp_strength, bpm_adj, rank) |>
+  reactable(
+    columns = cols,
+    groupBy = "conf", compact = TRUE, striped = TRUE,
+    defaultPageSize = 40, highlight = TRUE
+  )
+```
+
+# All players
+
+## Row
+
+```{r}
+#| title: "Every ranked player"
+reactable(
+  r, columns = cols,
+  searchable = TRUE, filterable = TRUE, striped = TRUE, compact = TRUE,
+  defaultPageSize = 50, highlight = TRUE
+)
+```
+
+# Method
+
+## Row
+
+::: {.card title="How the rankings work"}
+
+**Adj BPM** is a box-score plus-minus: points per 100 possessions a player adds above an average D-I player, adjusted for the strength of the opponents she has faced.
+
+- **BPM.** Each player's per-100-possession box stats are weighted by coefficients from a ridge regression of box stats on regularized adjusted plus-minus (RAPM), fit on every D-I player-season from 2018-19 to 2025-26. Offense and defense are fit separately (OBPM, DBPM).
+- **Schedule adjustment.** Team efficiency margins are adjusted for opponents, using D-I vs D-I games only. Each player's SOS is the possession-weighted average margin of the teams she has faced. Adj BPM = BPM + 0.10 × (SOS − average).
+- **Eligibility.** Players need at least 300 offensive possessions. Only 2026-27 games count. No prior-season data is blended in.
+- **Caveats.** Box scores can't see most defense, so DBPM is the weaker half. Early-season numbers move a lot game to game.
+
+Data: sportsdataverse / wehoop box scores. Last refreshed `r updated` ET.
+
+:::
