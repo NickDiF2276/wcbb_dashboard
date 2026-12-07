@@ -1,6 +1,6 @@
 suppressPackageStartupMessages({
   library(dplyr)
-  library(arrow)
+  library(nanoparquet)
 })
 
 SEASON <- 2027      
